@@ -10,7 +10,7 @@ Proyek pribadi ini saya kembangkan untuk mempelajari pengembangan backend dengan
 
 | Bagian | Tautan |
 |---|---|
-| Aplikasi web | [Buka Nonton Apa?](URL_FRONTEND) |
+| Aplikasi web | [Buka Nonton Apa?](https://nonton-apa-web.vercel.app/) |
 | Dokumentasi API | [Swagger UI](https://nonton-apa-three.vercel.app/docs) |
 | Kesehatan API | [Health endpoint](https://nonton-apa-three.vercel.app/kesehatan) |
 | Pengujian otomatis | [GitHub Actions](https://github.com/aliefiandra18/nonton-apa/actions) |
