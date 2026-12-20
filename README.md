@@ -1,43 +1,136 @@
 # Nonton Apa? 🎬
 
-[![Backend Tests](https://github.com/aliefiandra18/nonton-apa/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/aliefiandra18/nonton-apa/actions/workflows/tests.yml)
+[![Backend Tests](https://github.com/aliefiandra18/nonton-apa/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/aliefiandra18/nonton-apa/actions)
 
-Backend aplikasi untuk menentukan film yang akan ditonton bersama. Pengguna dapat membuat room, mengundang teman melalui kode room, mengusulkan film, dan memilih film melalui voting.
+Aplikasi pemilihan film untuk ditonton bersama. Pengguna dapat membuat room, mengundang teman melalui kode, mengusulkan film, dan menentukan pilihan lewat voting.
 
-Proyek pribadi ini saya kembangkan untuk mempelajari pembuatan REST API, perancangan database relasional, autentikasi berbasis token, dan pengujian otomatis.
+Proyek pribadi ini saya kembangkan untuk mempelajari pengembangan backend dengan FastAPI, perancangan database relasional, autentikasi token, pengujian otomatis, dan deployment aplikasi.
+
+## Demo online
+
+| Bagian | Tautan |
+|---|---|
+| Aplikasi web | [Buka Nonton Apa?](URL_FRONTEND) |
+| Dokumentasi API | [Swagger UI](https://nonton-apa-three.vercel.app/docs) |
+| Kesehatan API | [Health endpoint](https://nonton-apa-three.vercel.app/kesehatan) |
+| Pengujian otomatis | [GitHub Actions](https://github.com/aliefiandra18/nonton-apa/actions) |
+
+### Cara mencoba
+
+1. Buka aplikasi dan buat room menggunakan nama percobaan.
+2. Bagikan kode room kepada teman.
+3. Anggota lain bergabung menggunakan kode tersebut.
+4. Tambahkan usulan film.
+5. Setiap anggota memilih satu film.
+6. Lihat hasil perolehan suara.
+
+Untuk mencoba sebagai dua anggota sendiri, gunakan jendela browser biasa dan jendela samaran agar sesi keduanya terpisah.
+
+Token diterima dan digunakan otomatis oleh frontend. Pengguna tidak perlu menyalin token saat menggunakan web.
+
+## Tampilan aplikasi
+
+### Beranda
+
+Halaman untuk membuat room baru atau bergabung menggunakan kode.
+
+![Beranda Nonton Apa?](docs/images/beranda.png)
+
+### Room dan usulan film
+
+Daftar film menampilkan judul, nama pengusul, dan tombol untuk memilih.
+
+![Daftar film dan tombol voting](docs/images/room.png)
+
+### Hasil voting
+
+Perolehan suara ditampilkan melalui jumlah suara, persentase, dan batang visual. Film yang mendapat suara tertinggi ditandai, termasuk ketika hasilnya seri.
+
+![Hasil perolehan suara](docs/images/hasil-voting.png)
 
 ## Fitur
 
-- Membuat room dengan kode unik.
-- Bergabung ke room menggunakan kode.
-- Mendapatkan token anggota saat membuat atau bergabung ke room.
-- Mengusulkan film dan melihat daftar usulan.
-- Melakukan voting, dengan batas satu pilihan per anggota dalam satu room.
-- Melihat perolehan suara yang diurutkan dari jumlah terbanyak.
-- Menampilkan film tanpa suara dan hasil voting yang seri.
-- Menyimpan data di PostgreSQL agar tetap tersedia setelah server restart.
+### Room dan anggota
 
-Nama anggota dan judul film diperiksa tanpa membedakan huruf besar dan kecil. Nama yang sama maupun judul yang sama tetap diperbolehkan pada room berbeda.
+- Membuat room dengan kode unik sepanjang enam karakter.
+- Host otomatis tercatat sebagai anggota pertama.
+- Bergabung ke room menggunakan kode.
+- Mencegah penggunaan nama yang sama dalam satu room.
+- Memberikan token berbeda untuk setiap keanggotaan.
+
+### Usulan film
+
+- Mengusulkan film sebagai anggota yang terautentikasi.
+- Melihat daftar film dan nama pengusul.
+- Menolak judul duplikat dalam room yang sama.
+- Mengambil identitas pengusul dari token.
+
+### Voting dan hasil
+
+- Membatasi setiap anggota menjadi satu pilihan per room.
+- Memastikan film pilihan berasal dari room yang sama.
+- Menampilkan film yang belum mendapat suara.
+- Mengurutkan hasil berdasarkan suara terbanyak.
+- Menampilkan kondisi seri tanpa menetapkan pemenang tunggal.
+- Menghitung persentase berdasarkan total suara yang sudah masuk.
+
+### Antarmuka web
+
+- Tampilan responsif untuk layar komputer dan ponsel.
+- Formulir membuat room, bergabung, dan mengusulkan film.
+- Pengiriman Bearer token secara otomatis.
+- Penyimpanan sesi melalui `sessionStorage`.
+- Pembaruan hasil setelah voting sendiri.
+- Tombol pembaruan daftar film dan hasil suara.
+
+Nama anggota dan judul film diperiksa tanpa membedakan huruf besar dan kecil serta mengabaikan spasi di awal dan akhir.
+
+Nama atau judul yang sama tetap diperbolehkan pada room berbeda.
 
 ## Teknologi
 
 | Bagian | Teknologi |
 |---|---|
-| Bahasa | Python 3.12 |
+| Bahasa backend | Python 3.12 |
 | Framework API | FastAPI |
-| Validasi data | Pydantic |
-| Database | PostgreSQL 17 |
-| ORM dan driver | SQLAlchemy dan Psycopg |
-| Migrasi database | Alembic |
-| Lingkungan database lokal | Docker Compose |
+| Validasi input | Pydantic |
+| ORM | SQLAlchemy |
+| Driver PostgreSQL | Psycopg |
+| Database | PostgreSQL |
+| Migrasi | Alembic |
+| Frontend | HTML, CSS, JavaScript |
+| Komunikasi frontend–backend | Fetch API |
+| Database lokal | PostgreSQL 17 melalui Docker Compose |
 | Pengujian | pytest dan FastAPI TestClient |
 | Continuous integration | GitHub Actions |
+| Hosting frontend | Vercel |
+| Hosting backend | Vercel Functions |
+| Database online | Neon |
 
-Versi dependensi yang digunakan tercatat dalam `requirements.txt`.
+Versi dependensi Python tercatat dalam `requirements.txt`.
+
+## Alur aplikasi
+
+Saat pengguna mengirim usulan atau voting:
+
+1. Frontend mengirim permintaan HTTPS beserta Bearer token.
+2. Backend memeriksa token dan keanggotaan room.
+3. Backend memvalidasi input dan aturan aplikasi.
+4. Perubahan disimpan ke PostgreSQL dalam transaksi.
+5. Respons dikirim kembali untuk memperbarui tampilan.
+
+Data room, anggota, usulan, dan suara tersimpan di database sehingga tidak bergantung pada memori server.
 
 ## Menjalankan secara lokal
 
 Contoh perintah berikut menggunakan Windows PowerShell.
+
+### Prasyarat
+
+- Python 3.12.
+- Git.
+- Docker Desktop dengan Docker Compose.
+- Browser modern.
 
 ### 1. Clone repository
 
@@ -47,8 +140,6 @@ Set-Location nonton-apa
 ```
 
 ### 2. Buat virtual environment
-
-Pastikan Python 3.12 sudah terpasang.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -60,15 +151,15 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Perintah dalam dokumentasi ini langsung menggunakan Python dari `.venv`, sehingga aktivasi environment tidak wajib.
+Perintah dalam panduan ini langsung memakai Python dari `.venv`, sehingga aktivasi environment tidak wajib.
 
-### 4. Siapkan konfigurasi
+### 4. Siapkan konfigurasi lokal
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Buka `.env`, lalu sesuaikan password sebelum menjalankan database:
+Sesuaikan konfigurasi di `.env`:
 
 ```dotenv
 POSTGRES_DB=nonton_apa
@@ -76,9 +167,17 @@ POSTGRES_USER=nonton_app
 POSTGRES_PASSWORD=ganti_password_lokal
 POSTGRES_HOST=127.0.0.1
 POSTGRES_PORT=5434
+
+DATABASE_URL=
+
+CORS_ORIGINS=http://127.0.0.1:5500,http://localhost:5500
 ```
 
-File `.env` dikecualikan dari Git. Gunakan `.env.example` sebagai referensi konfigurasi.
+Ganti password sebelum pertama kali membuat database Docker.
+
+Jika `DATABASE_URL` diisi, aplikasi akan menggunakannya sebagai prioritas. Untuk pengembangan dengan Docker, biarkan nilainya kosong.
+
+File `.env` dikecualikan dari Git.
 
 ### 5. Jalankan PostgreSQL
 
@@ -89,104 +188,62 @@ docker compose up -d db
 docker compose ps
 ```
 
-Tunggu sampai status database menunjukkan `healthy`.
+Tunggu sampai database berstatus `healthy`.
 
-Database dapat diakses dari komputer lokal melalui `127.0.0.1:5434`. Data disimpan dalam Docker volume.
+Database lokal menggunakan alamat `127.0.0.1:5434`. Data disimpan dalam Docker volume.
 
-### 6. Terapkan migrasi
+### 6. Terapkan migrasi lokal
 
 ```powershell
 .\.venv\Scripts\python.exe -m alembic upgrade head
 ```
 
-### 7. Jalankan server
+### 7. Jalankan backend
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn main:app --reload
 ```
 
-Alamat aplikasi:
+Alamat backend lokal:
 
-- Dokumentasi interaktif: http://127.0.0.1:8000/docs
-- Pemeriksaan kesehatan: http://127.0.0.1:8000/kesehatan
+- Dokumentasi API: http://127.0.0.1:8000/docs
+- Health endpoint: http://127.0.0.1:8000/kesehatan
 
-## Contoh penggunaan
+### 8. Tentukan backend untuk frontend
 
-### 1. Buat room
+Versi frontend yang dipublikasikan menggunakan backend online.
 
-Kirim `POST /rooms`:
+Untuk menjalankan seluruh aplikasi secara lokal, ubah konfigurasi di `frontend/app.js`:
 
-```json
-{
-  "nama_host": "Alip"
-}
+```javascript
+const API_BASE = "http://127.0.0.1:8000";
+const KUNCI_SESI = "nonton-apa:lokal:sesi:v1";
 ```
 
-Contoh bentuk respons:
+Untuk kembali menggunakan backend online:
 
-```json
-{
-  "kode": "ABC234",
-  "nama_host": "Alip",
-  "token_anggota": "<token milik Alip>"
-}
+```javascript
+const API_BASE = "https://nonton-apa-three.vercel.app";
+const KUNCI_SESI = "nonton-apa:online:sesi:v1";
 ```
 
-Kode room dan token dibuat oleh aplikasi. Simpan token untuk permintaan yang membutuhkan autentikasi.
+Kunci sesi dipisahkan agar token dan kode room lokal tidak tertukar dengan data online.
 
-### 2. Gabungkan anggota lain
+Pastikan konfigurasi mengarah ke backend online sebelum memublikasikan frontend.
 
-Kirim `POST /rooms/ABC234/join`:
+### 9. Jalankan frontend
 
-```json
-{
-  "nama": "Budi"
-}
+Buka terminal kedua dari folder proyek:
+
+```powershell
+.\.venv\Scripts\python.exe -m http.server 5500 --bind 127.0.0.1 --directory frontend
 ```
 
-Anggota yang berhasil bergabung mendapatkan token sendiri.
+Buka:
 
-### 3. Gunakan token
+http://127.0.0.1:5500
 
-Untuk mengusulkan film dan melakukan voting, kirim header:
-
-```http
-Authorization: Bearer <token_anggota>
-```
-
-Pada `/docs`, klik **Authorize**, lalu masukkan token saja tanpa awalan `Bearer`.
-
-### 4. Usulkan film
-
-Kirim `POST /rooms/ABC234/films`:
-
-```json
-{
-  "judul": "Your Name"
-}
-```
-
-Nama pengusul diambil dari identitas pemilik token.
-
-### 5. Lakukan voting
-
-Kirim `POST /rooms/ABC234/votes`:
-
-```json
-{
-  "film_id": 1
-}
-```
-
-Gunakan ID film dari respons usulan atau daftar film. ID tidak selalu dimulai dari `1` untuk setiap room.
-
-### 6. Lihat hasil
-
-Kirim `GET /rooms/ABC234/results`.
-
-Respons berisi jumlah anggota, total suara, dan perolehan setiap film. Jika suara seri, film ditampilkan berdasarkan ID terkecil tanpa menetapkan satu pemenang.
-
-Ganti `ABC234` dengan kode room yang dibuat aplikasi.
+Gunakan server HTTP tersebut untuk membuka frontend.
 
 ## Daftar endpoint
 
@@ -198,13 +255,71 @@ Ganti `ABC234` dengan kode room yang dibuat aplikasi.
 | POST | `/rooms/{kode}/films` | Mengusulkan film | Ya |
 | GET | `/rooms/{kode}/films` | Melihat daftar film | Tidak |
 | POST | `/rooms/{kode}/votes` | Memilih film | Ya |
-| GET | `/rooms/{kode}/results` | Melihat perolehan suara | Tidak |
+| GET | `/rooms/{kode}/results` | Melihat hasil voting | Tidak |
 
-Contoh respons penolakan:
+Dokumentasi dan schema lengkap tersedia melalui `/docs`.
 
-| Status | Kondisi |
+### Contoh membuat room
+
+`POST /rooms`
+
+```json
+{
+  "nama_host": "Alip"
+}
+```
+
+Bentuk respons:
+
+```json
+{
+  "kode": "ABC234",
+  "nama_host": "Alip",
+  "token_anggota": "<token anggota>"
+}
+```
+
+Kode dan token dibuat oleh aplikasi.
+
+### Contoh autentikasi
+
+Endpoint usulan film dan voting menggunakan header:
+
+```http
+Authorization: Bearer <token anggota>
+```
+
+Pada Swagger UI, klik **Authorize** dan masukkan token tanpa awalan `Bearer`.
+
+### Contoh usulan film
+
+`POST /rooms/{kode}/films`
+
+```json
+{
+  "judul": "Your Name"
+}
+```
+
+Nama pengusul diambil dari token.
+
+### Contoh voting
+
+`POST /rooms/{kode}/votes`
+
+```json
+{
+  "film_id": 1
+}
+```
+
+Gunakan ID dari respons usulan atau daftar film. ID film tidak selalu dimulai dari `1` untuk setiap room.
+
+### Respons penolakan
+
+| Status | Contoh kondisi |
 |---|---|
-| 401 | Token tidak tersedia atau tidak valid |
+| 401 | Token tidak diberikan atau tidak valid |
 | 403 | Token anggota digunakan untuk room lain |
 | 404 | Room atau film tujuan tidak ditemukan |
 | 409 | Nama atau judul duplikat, atau anggota sudah voting |
@@ -215,33 +330,44 @@ Contoh respons penolakan:
 | Tabel | Data utama |
 |---|---|
 | `rooms` | Kode room dan nama host |
-| `anggota` | Identitas anggota, room, dan hash token |
+| `anggota` | Nama anggota, room, dan hash token |
 | `film` | Judul film, room, dan anggota pengusul |
 | `voting` | Room, anggota pemilih, dan film pilihan |
+| `alembic_version` | Revisi migrasi yang telah diterapkan |
 
-Constraint database digunakan untuk menjaga:
+Constraint database menjaga:
 
 - Keunikan nama anggota dalam satu room.
 - Keunikan judul film dalam satu room.
+- Keunikan hash token anggota.
 - Satu voting per anggota dalam satu room.
-- Kesesuaian room antara film dan pengusul.
-- Kesesuaian room antara pemilih dan film pilihan.
+- Kesesuaian room antara pengusul dan film.
+- Kesesuaian room antara pemilih dan film pilihannya.
 
-## Autentikasi anggota
+Room dan host disimpan dalam satu transaksi agar keduanya berhasil dibuat bersama.
 
-Token dibuat menggunakan `secrets.token_urlsafe(32)`. Database menyimpan hash SHA-256 token, sedangkan token asli diberikan melalui respons saat anggota dibuat.
+## Autentikasi dan sesi
 
-Identitas pengusul dan pemilih diambil dari token. Field nama pada body usulan film dan voting ditolak.
+- Token dibuat menggunakan `secrets.token_urlsafe(32)`.
+- Database menyimpan hash SHA-256 token.
+- Token asli diberikan melalui respons ketika anggota dibuat.
+- Identitas pengusul dan pemilih ditentukan dari token.
+- Field nama pada body usulan film dan voting ditolak.
+- Frontend menyimpan sesi dalam `sessionStorage`.
+- Refresh pada tab yang sama mempertahankan sesi.
+- `sessionStorage` bukan mekanisme login permanen dan umumnya berakhir ketika tab ditutup.
 
-Token berlaku untuk satu keanggotaan dalam satu room. Token asli tidak dapat diambil kembali melalui endpoint yang tersedia.
+Token adalah kredensial anggota. Token tidak boleh dimasukkan ke URL, screenshot publik, atau repository.
+
+CORS membatasi origin browser yang diizinkan mengakses API. Pemeriksaan token tetap dilakukan oleh backend.
 
 ## Pengujian otomatis
 
-Pengujian menggunakan database terpisah bernama `nonton_apa_test`.
+Pengujian memakai PostgreSQL terpisah bernama `nonton_apa_test`.
 
 ### 1. Buat database pengujian
 
-Dari folder proyek:
+Pastikan database Docker berjalan:
 
 ```powershell
 docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" nonton_apa_test'
@@ -250,6 +376,8 @@ docker compose exec db sh -c 'createdb -U "$POSTGRES_USER" nonton_apa_test'
 Cukup jalankan sekali. Jika database sudah ada, lanjutkan ke migrasi.
 
 ### 2. Terapkan migrasi ke database pengujian
+
+Biarkan `.env` lokal menggunakan database Docker dan `DATABASE_URL` kosong.
 
 Jalankan seluruh blok berikut di PowerShell:
 
@@ -262,6 +390,7 @@ import sys
 from database import url_database
 
 env_test = os.environ.copy()
+env_test.pop("DATABASE_URL", None)
 env_test["POSTGRES_DB"] = "nonton_apa_test"
 
 subprocess.run(
@@ -272,84 +401,198 @@ subprocess.run(
 '@ | .\.venv\Scripts\python.exe -
 ```
 
-Nama database diganti hanya untuk proses migrasi tersebut. Konfigurasi `.env` tetap digunakan untuk database aplikasi.
-
-### 3. Jalankan tes
+### 3. Jalankan pengujian
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Saat dokumentasi ini dibuat, tersedia **21 kasus pengujian** yang mencakup:
+Tersedia **21 kasus pengujian**, meliputi:
 
-- Alur membuat room, bergabung, mengusulkan film, dan voting.
-- Hasil nol suara, peringkat suara, serta kondisi seri.
-- Penolakan nama, judul, dan voting duplikat.
-- Pembatasan akses dan pilihan film antar-room.
+- Alur room, anggota, usulan film, dan voting.
+- Film tanpa suara, urutan peringkat, serta hasil seri.
+- Penolakan data duplikat.
+- Pembatasan akses dan film antar-room.
 - Validasi input.
-- Penerbitan token anggota yang berbeda.
-- Penolakan token kosong, token palsu, dan skema autentikasi yang salah.
-- Penolakan pengiriman nama melalui body usulan film dan voting.
+- Penerbitan token yang berbeda untuk setiap anggota.
+- Penolakan token kosong, palsu, atau skema autentikasi yang salah.
+- Penolakan identitas anggota yang dikirim melalui body.
 
-Setiap pengujian menggunakan transaksi yang dibatalkan setelah selesai. Nomor sequence ID PostgreSQL tetap dapat bertambah.
+Fixture mengganti dependency database aplikasi dengan sesi pengujian. Setiap pengujian menggunakan transaksi yang dibatalkan setelah selesai.
 
-Uvicorn tidak perlu dijalankan selama pengujian. PostgreSQL harus tetap berjalan.
+Nomor sequence ID PostgreSQL tetap dapat bertambah meskipun transaksi dibatalkan.
 
-## GitHub Actions
+Pengujian memakai `TestClient`, sehingga Uvicorn tidak perlu berjalan. Database Docker tetap harus tersedia.
 
-Workflow berjalan pada setiap push dan pull request, serta dapat dijalankan manual.
+Pengujian ini mencakup backend. Tampilan dan interaksi browser diuji secara manual.
 
-Tahap pemeriksaannya:
+## Continuous integration
 
-1. Menyiapkan Python 3.12 dan PostgreSQL 17 sementara.
-2. Memasang dan memeriksa dependensi.
-3. Menerapkan migrasi ke database kosong.
-4. Memeriksa kesesuaian model dengan migrasi.
-5. Menjalankan seluruh pengujian.
+GitHub Actions berjalan pada:
 
-Hasil terbaru dapat dilihat pada [tab Actions](https://github.com/aliefiandra18/nonton-apa/actions).
+- Setiap push.
+- Pull request.
+- Pemicu manual melalui `workflow_dispatch`.
+
+Workflow melakukan:
+
+1. Checkout kode.
+2. Menyiapkan Python 3.12.
+3. Menjalankan PostgreSQL 17 sementara.
+4. Memasang dan memeriksa dependensi.
+5. Menerapkan migrasi.
+6. Memeriksa kesesuaian model dan migrasi.
+7. Menjalankan pengujian backend.
+
+Konfigurasi tersedia di `.github/workflows/tests.yml`.
+
+## Deployment Vercel dan Neon
+
+Frontend dan backend menggunakan dua project Vercel dari repository GitHub yang sama.
+
+### Backend FastAPI
+
+| Pengaturan | Nilai |
+|---|---|
+| Root Directory | Root repository, `./` |
+| Application Preset | FastAPI |
+| Runtime | Python |
+| Build dan install | Menggunakan pengaturan preset |
+| Database | Neon PostgreSQL |
+
+Backend dijalankan sebagai Vercel Function.
+
+Environment variable backend:
+
+| Variable | Kegunaan |
+|---|---|
+| `DATABASE_URL` | Connection string Neon beserta parameter TLS |
+| `CORS_ORIGINS` | Daftar origin frontend yang diizinkan, dipisahkan koma |
+
+Contoh bentuk `CORS_ORIGINS`:
+
+```text
+http://127.0.0.1:5500,http://localhost:5500,https://domain-frontend.vercel.app
+```
+
+Gunakan domain frontend yang sebenarnya, tanpa slash di akhir.
+
+`DATABASE_URL` disimpan sebagai secret pada project backend. Nilainya tidak dimasukkan ke repository atau project frontend.
+
+Setelah mengubah environment variable, lakukan redeploy agar konfigurasi diterapkan.
+
+### Migrasi Neon
+
+Struktur database online dibuat menggunakan riwayat migrasi Alembic yang sama dengan lingkungan lokal.
+
+Skrip `migrasi_neon.py` menerima connection string melalui prompt tersembunyi, memeriksa tujuan koneksi, lalu menerapkan migrasi:
+
+```powershell
+.\.venv\Scripts\python.exe .\migrasi_neon.py
+```
+
+Gunakan direct connection Neon beserta parameter TLS yang disediakan.
+
+Skrip mengatur koneksi hanya dalam proses Python tersebut. File `.env` lokal tidak ditulis ulang.
+
+Migrasi dijalankan secara manual saat diperlukan, terpisah dari penanganan permintaan API. Deployment ulang backend tidak otomatis menerapkan migrasi.
+
+### Frontend
+
+| Pengaturan | Nilai |
+|---|---|
+| Root Directory | `frontend` |
+| Application Preset | Other |
+| Build Command | Kosong |
+| Output Directory | `.` |
+| Install Command | Tidak diperlukan |
+| Environment variable database | Tidak digunakan |
+
+Frontend mengarah ke domain backend melalui `API_BASE` di `frontend/app.js`.
+
+Domain frontend Production didaftarkan pada `CORS_ORIGINS` backend.
+
+### Pemisahan lingkungan
+
+- Pengembangan lokal menggunakan PostgreSQL Docker.
+- Pengujian menggunakan `nonton_apa_test`.
+- Aplikasi online menggunakan Neon.
+- Kredensial database Production dipasang pada environment Production backend.
+- Preview yang membutuhkan database perlu dikonfigurasi dengan database terpisah.
 
 ## File utama
 
 | Lokasi | Fungsi |
 |---|---|
-| `main.py` | Endpoint, model input dan respons, serta dependency autentikasi |
-| `database.py` | Konfigurasi koneksi dan sesi database |
+| `main.py` | Endpoint, schema API, dependency database, dan autentikasi |
+| `database.py` | Pemilihan konfigurasi koneksi dan pembuat sesi |
 | `models.py` | Model tabel SQLAlchemy |
-| `keamanan.py` | Pembuatan token dan hash token |
+| `keamanan.py` | Pembuatan token dan hash |
+| `migrasi_neon.py` | Skrip migrasi manual ke Neon |
 | `alembic/` | Konfigurasi dan riwayat migrasi |
-| `tests/` | Fixture dan pengujian otomatis |
-| `compose.yaml` | Konfigurasi PostgreSQL lokal |
-| `.env.example` | Contoh konfigurasi environment |
-| `.github/workflows/tests.yml` | Workflow pengujian GitHub Actions |
+| `frontend/index.html` | Struktur halaman web |
+| `frontend/style.css` | Tampilan responsif |
+| `frontend/app.js` | Interaksi pengguna dan komunikasi dengan API |
+| `tests/conftest.py` | Fixture database dan TestClient |
+| `tests/test_alur.py` | Pengujian alur dan aturan aplikasi |
+| `compose.yaml` | PostgreSQL lokal |
+| `.env.example` | Contoh konfigurasi |
+| `.python-version` | Penentuan seri Python |
+| `requirements.txt` | Versi dependensi Python |
+| `.github/workflows/tests.yml` | Workflow GitHub Actions |
+| `docs/images/` | Screenshot aplikasi |
 
 ## Keputusan teknis
 
-- **PostgreSQL** digunakan untuk menyimpan data secara permanen dan menegakkan relasi serta constraint.
-- **Transaksi database** menjaga agar room dan host tersimpan bersama.
-- **Constraint unik** menjadi perlindungan tambahan terhadap permintaan duplikat yang masuk bersamaan.
-- **Token anggota** digunakan agar tindakan pengguna tidak bergantung pada nama yang dikirim melalui body.
-- **Migrasi Alembic** mencatat perubahan struktur database.
-- **Database pengujian terpisah** menjaga pemisahan data pengembangan dan pengujian.
+### PostgreSQL dan constraint
+
+Aturan penting ditegakkan juga pada database. Pemeriksaan pada endpoint memberikan pesan yang jelas, sedangkan constraint melindungi integritas data, termasuk ketika permintaan duplikat masuk bersamaan.
+
+### Transaksi
+
+Pembuatan room dan host dilakukan dalam satu transaksi. Jika salah satunya gagal, perubahan transaksi dibatalkan.
+
+### Token per keanggotaan
+
+Token digunakan untuk menghubungkan tindakan pengguna dengan anggota pada room tertentu. Pengguna tidak dapat menentukan identitas pengusul atau pemilih hanya dengan mengirim nama.
+
+### Penyimpanan permanen
+
+Room dan voting tersimpan di PostgreSQL. Data tetap tersedia setelah proses backend berhenti atau dimulai ulang.
+
+### Frontend tanpa framework
+
+HTML, CSS, dan JavaScript digunakan untuk menyediakan demo yang mudah dicoba, sambil mempertahankan fokus proyek pada backend.
+
+### Pengujian dengan PostgreSQL
+
+Pengujian menggunakan jenis database yang sama dengan aplikasi agar relasi, constraint, dan perilaku transaksi ikut diuji.
 
 ## Batasan saat ini
 
 - Token belum memiliki kedaluwarsa, rotasi, atau fitur pencabutan.
 - Belum tersedia pemulihan token yang hilang.
-- Daftar film dan hasil voting dapat diakses tanpa token jika kode room diketahui.
-- Belum tersedia pembatasan jumlah permintaan atau rate limiting.
+- Anggota belum bisa mengganti pilihan setelah voting.
+- Daftar film dan hasil voting dapat dibaca tanpa token jika kode room diketahui.
+- Pembaruan dari anggota lain masih membutuhkan tombol muat ulang atau refresh halaman.
+- Belum tersedia rate limiting.
 - Daftar film belum menggunakan pagination.
-- Aplikasi berfokus pada backend dan belum memiliki antarmuka pengguna khusus.
+- Belum tersedia pengujian browser otomatis.
+- Lingkungan demo menggunakan layanan dengan batas pemakaian dan kemungkinan cold start.
 
 ## Rencana pengembangan
 
-- Menambahkan pengelolaan masa berlaku dan pencabutan token.
+- Menambahkan masa berlaku dan pencabutan token.
 - Memisahkan endpoint, schema, dan logika aplikasi ke beberapa modul.
-- Menambahkan pagination dan pembatasan permintaan.
-- Menyediakan demo online melalui HTTPS.
+- Menambahkan pagination serta rate limiting.
+- Menambahkan pengujian browser otomatis.
+- Memperbaiki pengelolaan sesi dan navigasi antar-room.
+- Mengevaluasi pembaruan hasil secara otomatis.
 
 ## Pengembang
 
 **Aliefiandra Akbar Syahputra**
 
-[GitHub](https://github.com/aliefiandra18)
+Mahasiswa Teknik Informatika yang berfokus mempelajari pengembangan backend.
+
+[Profil GitHub](https://github.com/aliefiandra18)
