@@ -11,8 +11,19 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 from models import AnggotaDB, FilmDB, RoomDB, VotingDB
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Nonton Apa?")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"],
+)
 
 class UsulanFilmMasuk(BaseModel):
     model_config = ConfigDict(extra="forbid")
