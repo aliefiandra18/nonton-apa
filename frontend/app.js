@@ -1,5 +1,5 @@
-const API_BASE = "http://127.0.0.1:8000";
-const KUNCI_SESI = "nonton-apa:sesi:v1";
+const API_BASE = "https://nonton-apa-three.vercel.app";
+const KUNCI_SESI = "nonton-apa:online:sesi:v1";
 
 const pintu = document.querySelector("#pintu");
 const ruang = document.querySelector("#room");
@@ -326,15 +326,16 @@ async function votingFilm(filmId) {
     tandaiSudahVoting(hasil.film_id);
     tampilkanPesan("Pilihan tersimpan. Terima kasih sudah ikut voting!");
     await muatHasil();
-  } } catch (error) {
-  if (error.status === 409) {
-    tandaiSudahVoting();
-    await muatHasil();
+  } catch (error) {
+    if (error.status === 409) {
+      tandaiSudahVoting();
+      await muatHasil();
+    } else {
+      tampilkanPesan(error.message, true);
+    }
+  } finally {
+    aturLoading(false);
   }
-
-  tampilkanPesan(error.message, true);
-} finally {
-  aturLoading(false);
 }
 
 document.querySelector("#form-film").addEventListener("submit", async (event) => {
@@ -358,10 +359,7 @@ document.querySelector("#form-film").addEventListener("submit", async (event) =>
 
     form.reset();
     tampilkanPesan("Usulan film berhasil ditambahkan.");
-    await muatFilm([
-  muatFilm(),
-  muatHasil(),
-]);
+    await Promise.all([muatFilm(), muatHasil()]);
   } catch (error) {
     tampilkanPesan(error.message, true);
   } finally {

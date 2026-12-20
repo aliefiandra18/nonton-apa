@@ -1,3 +1,4 @@
+import os
 from secrets import choice
 from typing import Annotated
 from keamanan import buat_token_anggota, hash_token
@@ -13,12 +14,19 @@ from models import AnggotaDB, FilmDB, RoomDB, VotingDB
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 
+
 app = FastAPI(title="Nonton Apa?")
+asal_frontend = os.getenv(
+    "CORS_ORIGINS",
+    "http://127.0.0.1:5500,http://localhost:5500",
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
+        asal.strip()
+        for asal in asal_frontend.split(",")
+        if asal.strip()
     ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
