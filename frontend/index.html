@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tentukan film untuk ditonton bersama teman lewat voting." />
+    <title>Nonton Apa?</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./app.js" defer></script>
+</head>
+
+<body>
+    <main class="container">
+        <header class="hero">
+            <span class="label">BIAR SEMUA KEBAGIAN PILIH</span>
+            <h1>Nonton <span>Apa?</span></h1>
+            <p>
+                Daripada kelamaan debat, kumpulkan pilihan film dan tentukan
+                tontonan bareng.
+            </p>
+        </header>
+
+        <p id="pesan" class="pesan" role="status" aria-live="polite"></p>
+
+        <section id="pintu" class="grid" aria-label="Mulai nonton bersama">
+            <article class="panel">
+                <span class="nomor">01 / MULAI DULUAN</span>
+                <h2>Buat room</h2>
+                <p>Bikin tempat kumpul, lalu bagikan kodenya ke teman.</p>
+
+                <form id="form-buat">
+                    <label for="nama-host">Nama kamu</label>
+                    <input id="nama-host" name="nama_host" placeholder="Contoh: Alip" autocomplete="nickname"
+                        maxlength="50" required />
+                    <button type="submit">Buat room baru</button>
+                </form>
+            </article>
+
+            <article class="panel">
+                <span class="nomor">02 / IKUT TEMAN</span>
+                <h2>Gabung room</h2>
+                <p>Sudah dapat kode? Masuk dan ikut tentukan pilihan.</p>
+
+                <form id="form-gabung">
+                    <label for="kode-room">Kode room</label>
+                    <input id="kode-room" name="kode" class="input-kode" placeholder="ABC234" autocomplete="off"
+                        autocapitalize="characters" spellcheck="false" minlength="6" maxlength="6" required />
+
+                    <label for="nama-anggota">Nama kamu</label>
+                    <input id="nama-anggota" name="nama" placeholder="Contoh: Budi" autocomplete="nickname"
+                        maxlength="50" required />
+                    <button type="submit" class="sekunder">Gabung sekarang</button>
+                </form>
+            </article>
+        </section>
+
+        <section id="room" class="panel ruang" hidden>
+            <span class="nomor">TEMPAT KUMPUL KALIAN</span>
+            <h2>Room siap!</h2>
+            <p>Kamu masuk sebagai <strong id="anggota-aktif"></strong>.</p>
+
+            <div class="kotak-kode">
+                <span>KODE ROOM</span>
+                <strong id="kode-aktif"></strong>
+            </div>
+
+            <p>Bagikan kode ini kepada teman untuk bergabung.</p>
+            <hr class="pemisah" />
+            
+            <section aria-labelledby="judul-usulan">
+                <h3 id="judul-usulan">Punya ide tontonan?</h3>
+            
+                <form id="form-film">
+                    <label for="judul-film">Judul film</label>
+                    <input id="judul-film" name="judul" placeholder="Contoh: Your Name" maxlength="150" required />
+                    <button type="submit">Tambahkan usulan</button>
+                </form>
+            </section>
+            
+            <hr class="pemisah" />
+            
+            <section aria-labelledby="judul-daftar">
+                <div class="baris-judul">
+                    <h3 id="judul-daftar">Pilihan film</h3>
+                    <button id="muat-ulang-film" type="button" class="sekunder tombol-kecil">
+                        Muat ulang
+                    </button>
+                </div>
+            
+                <p id="status-voting" class="keterangan" role="status"></p>
+                <p id="status-film" class="keterangan" role="status"></p>
+            
+                <ul id="daftar-film" class="daftar-film"></ul>
+            </section>
+
+            <hr class="pemisah" />
+            
+            <section aria-labelledby="judul-hasil">
+                <div class="baris-judul">
+                    <h3 id="judul-hasil">Hasil sementara</h3>
+                    <button id="muat-ulang-hasil" type="button" class="sekunder tombol-kecil">
+                        Perbarui hasil
+                    </button>
+                </div>
+            
+                <p id="ringkasan-hasil" class="keterangan"></p>
+                <p id="status-hasil" class="keterangan" role="status"></p>
+            
+                <ul id="hasil-suara" class="daftar-film"></ul>
+            </section>
+        </section>
+
+        <footer>Filmnya boleh beda selera. Nontonnya tetap bareng.</footer>
+    </main>
+</body>
+
+</html>
